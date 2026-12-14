@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контрольная работа: Система управления</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:Georgia,'Times New Roman',serif;max-width:860px;margin:0 auto;padding:16px;background:#1a2238;color:#e8eaed;}
+h1{text-align:center;font-size:22px;color:#ffa733;}
+.info{background:#243049;border:1px solid #3a4353;border-radius:8px;padding:12px 16px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.35);}
+.blk{font-size:18px;margin:22px 0 6px;color:#ffa733;border-bottom:2px solid #ffa733;padding-bottom:4px;display:none;}
+.q{background:#fff;color:#1a2333;border:2px solid #d7dee8;border-radius:6px;padding:10px 14px;margin:8px 0;display:none;}
+.q.ok{border-color:#2e7d32;}
+.q.bad{border-color:#c62828;}
+.qt{font-weight:bold;margin-bottom:6px;}
+.opt{display:block;padding:3px 2px;border-radius:4px;}
+.opt.opt-right{background:#2e7d32;color:#fff;padding:4px 8px;}
+.opt.opt-wrong{background:#c62828;color:#fff;padding:4px 8px;}
+.expl{display:none;margin-top:8px;padding:8px;background:#eef6ef;border-left:4px solid #2e7d32;border-radius:4px;font-size:15px;color:#1a2333;}
+.expl.bad{background:#fdecec;border-left-color:#c62828;}
+#timer{position:sticky;top:0;background:#ffa733;color:#12151c;padding:8px 14px;border-radius:6px;font-size:18px;font-weight:bold;text-align:center;display:none;}
+#timer.low{background:#c62828;color:#fff;animation:blink 1s infinite;}
+@keyframes blink{50%{opacity:.55;}}
+#result{display:none;background:#243049;border:2px solid #ffa733;border-radius:8px;padding:14px;margin:14px 0;font-family:'Roboto',Arial,sans-serif;}
+.grade{font-size:26px;text-align:center;margin:8px 0;color:#ffa733;font-family:'Roboto',Arial,sans-serif;font-weight:bold;}
+button{font-size:16px;padding:10px 18px;margin:6px 6px 6px 0;background:#ffa733;color:#12151c;border:0;border-radius:6px;cursor:pointer;font-weight:bold;}
+button:disabled{background:#5a6578;color:#9aa7b5;cursor:not-allowed;}
+input[type=text]{padding:8px;font-size:16px;border:1px solid #3a4353;border-radius:4px;width:260px;background:#26314a;color:#e8eaed;}
+#counter{margin:6px 0;font-weight:bold;}
+.wm{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;pointer-events:none;overflow:hidden;}
+.wm span{position:absolute;transform:rotate(-30deg);color:rgba(255,167,51,.30);font-size:20px;font-family:Arial,sans-serif;white-space:nowrap;}
+.wm-badge{position:fixed;right:8px;bottom:8px;background:rgba(26,34,56,.75);color:rgba(255,167,51,.75);font-size:12px;padding:4px 8px;border-radius:4px;z-index:61;pointer-events:none;font-family:Arial,sans-serif;}
+@media print{body>*{display:none!important;}body:after{content:"Печать контрольной работы запрещена. Обратитесь к преподавателю.";font-size:20px;color:#000;}}
+</style>
+</head>
+<body>
+<div id="zamok" style="position:fixed;left:0;top:0;width:100%;height:100%;background:#1a2238;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,sans-serif;">
+  <h1 style="color:#ffa733;margin-bottom:5px;">Контрольная работа</h1>
+  <p style="color:#a0a0b8;margin-bottom:20px;">Введите код доступа:</p>
+  <input type="password" id="kod" style="padding:10px;font-size:18px;border-radius:8px;border:2px solid #3a4353;background:#26314a;color:#e8eaed;text-align:center;width:180px;">
+  <button onclick="otkryt()" style="margin-top:12px;padding:10px 24px;">Открыть</button>
+  <div id="err" style="color:#ef6b6b;margin-top:10px;"></div>
+</div>
+<script>
+function otkryt(){
+  if(document.getElementById('kod').value === '2222'){
+    var z = document.getElementById('zamok'); z.parentNode.removeChild(z);
+  } else { document.getElementById('err').textContent = 'Неверный код'; }
+}
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && document.getElementById('kod')) otkryt();
+});
+</script>
+
+<h1>Контрольная работа: «Система управления»</h1>
+<div class="info" id="login">
+<b>Фамилия, имя:</b> <input type="text" id="fio" autocomplete="off">
+&nbsp;&nbsp;<b>Группа:</b> <input type="text" id="grp" autocomplete="off" size="8">
+<button onclick="startExam()">Начать контрольную работу</button>
+</div>
+<div id="timer">Осталось: 15:00</div>
+<div class="info">
+<b>Инструкция.</b> Контрольная работа длится 15 минут, отсчёт начинается после ввода фамилии и группы и нажатия кнопки «Начать». До нажатия кнопки вопросы скрыты. В каждом вопросе один правильный ответ. Первый вопрос открыт сразу, каждый следующий появляется после ответа на предыдущий. К уже отвеченным вопросам можно вернуться и поменять ответ. Когда ответите на все 25 вопросов, нажмите «Завершить работу и проверить». Выделение текста и копирование отключены. На странице отображается водяной знак с вашими фамилией и группой — он остаётся на любых снимках экрана.
+</div>
+<div id="counter"></div>
+<button id="prevBtn" onclick="go(-1)" disabled>&larr; Назад</button>
+<button id="nextBtn" onclick="go(1)" disabled>Далее &rarr;</button>
+<button id="fin" onclick="finishExam()" disabled>Завершить работу и проверить</button>
+<button id="dl" onclick="downloadResult()" style="display:none;">Скачать результат (txt)</button>
+
+<h2 class="blk" id="b1">Блок 1. Рулевое управление</h2>
+<div class="q" id="q1"><div class="qt">1. Рулевой механизм и рулевой привод — что к чему относится?</div><label class="opt"><input type="radio" name="q1" value="а" onchange="onAns(1)"> а) Механизм — рулевое колесо и вал; привод — рейка, тяги и рычаги</label><label class="opt"><input type="radio" name="q1" value="б" onchange="onAns(1)"> б) Механизм — рейка с шестернёй; привод — рулевое колесо и вал</label><label class="opt"><input type="radio" name="q1" value="в" onchange="onAns(1)"> в) Механизм — рейка, тяги и рычаги; привод — рулевое колесо</label><label class="opt"><input type="radio" name="q1" value="г" onchange="onAns(1)"> г) Механизм — рейка с шестернёй; привод — боковые тяги, наконечники и поворотные рычаги</label><div class="expl" id="e1"></div></div>
+<div class="q" id="q2"><div class="qt">2. Через что рулевое колесо соединяется с рулевым механизмом?</div><label class="opt"><input type="radio" name="q2" value="а" onchange="onAns(2)"> а) Напрямую, через вал без промежуточных элементов</label><label class="opt"><input type="radio" name="q2" value="б" onchange="onAns(2)"> б) Через вал с карданными шарнирами</label><label class="opt"><input type="radio" name="q2" value="в" onchange="onAns(2)"> в) Через трос в оболочке</label><label class="opt"><input type="radio" name="q2" value="г" onchange="onAns(2)"> г) Через гидравлическую магистраль соедененную с ГУР</label><div class="expl" id="e2"></div></div>
+<div class="q" id="q3"><div class="qt">3. Что преобразует вращение вала руля в перемещение рейки?</div><label class="opt"><input type="radio" name="q3" value="а" onchange="onAns(3)"> а) Червяк и ролик</label><label class="opt"><input type="radio" name="q3" value="б" onchange="onAns(3)"> б) Винт и гайка циркулирующих шариков</label><label class="opt"><input type="radio" name="q3" value="в" onchange="onAns(3)"> в) Шестерня, зацепленная с зубчатой рейкой</label><label class="opt"><input type="radio" name="q3" value="г" onchange="onAns(3)"> г) Кривошип и шатун</label><div class="expl" id="e3"></div></div>
+<div class="q" id="q4"><div class="qt">4. В реечном механизме при вращении руля рейка движется:</div><label class="opt"><input type="radio" name="q4" value="а" onchange="onAns(4)"> а) Вверх-вниз</label><label class="opt"><input type="radio" name="q4" value="б" onchange="onAns(4)"> б) Влево-вправо</label><label class="opt"><input type="radio" name="q4" value="в" onchange="onAns(4)"> в) Вокруг своей оси</label><label class="opt"><input type="radio" name="q4" value="г" onchange="onAns(4)"> г) По дуге вокруг вала шестерни</label><div class="expl" id="e4"></div></div>
+<div class="q" id="q5"><div class="qt">5. Для чего в реечном механизме служит упор рейки с регулировочной гайкой (пробкой)?</div><label class="opt"><input type="radio" name="q5" value="а" onchange="onAns(5)"> а) Для ограничения хода рейки и выборки зазора в зацеплении шестерня — рейка</label><label class="opt"><input type="radio" name="q5" value="б" onchange="onAns(5)"> б) Для фиксации рулевого колеса в положении «прямо»</label><label class="opt"><input type="radio" name="q5" value="в" onchange="onAns(5)"> в) Для крепления рулевых тяг</label><label class="opt"><input type="radio" name="q5" value="г" onchange="onAns(5)"> г) Для регулировки угла поворота руля</label><div class="expl" id="e5"></div></div>
+<div class="q" id="q6"><div class="qt">6. Защитный чехол (гофра) на рейке нужен для:</div><label class="opt"><input type="radio" name="q6" value="а" onchange="onAns(6)"> а) Снижения шума работы механизма</label><label class="opt"><input type="radio" name="q6" value="б" onchange="onAns(6)"> б) Защиты зубчатого зацепления и наконечников от грязи и влаги</label><label class="opt"><input type="radio" name="q6" value="в" onchange="onAns(6)"> в) Отвода тепла от механизма</label><label class="opt"><input type="radio" name="q6" value="г" onchange="onAns(6)"> г) Удержания смазки и предотвращения коррозии вала</label><div class="expl" id="e6"></div></div>
+<div class="q" id="q7"><div class="qt">7. В червячном механизме («червяк — ролик») усилие от червяка передаётся на:</div><label class="opt"><input type="radio" name="q7" value="а" onchange="onAns(7)"> а) Зубчатую рейку</label><label class="opt"><input type="radio" name="q7" value="б" onchange="onAns(7)"> б) Ролик, закреплённый на валу сошки</label><label class="opt"><input type="radio" name="q7" value="в" onchange="onAns(7)"> в) Секторный вал через винт и гайку</label><label class="opt"><input type="radio" name="q7" value="г" onchange="onAns(7)"> г) Поршень рабочего цилиндра</label><div class="expl" id="e7"></div></div>
+<div class="q" id="q8"><div class="qt">8. Что такое сошка в рулевом управлении?</div><label class="opt"><input type="radio" name="q8" value="а" onchange="onAns(8)"> а) Рычаг на валу рулевого механизма, к которому крепится продольная тяга</label><label class="opt"><input type="radio" name="q8" value="б" onchange="onAns(8)"> б) Поворотный рычаг ступицы, к которому крепится поперечная тяга</label><label class="opt"><input type="radio" name="q8" value="в" onchange="onAns(8)"> в) Регулировочная тяга рулевой трапеции в зацеплении с поворотным кулаком</label><label class="opt"><input type="radio" name="q8" value="г" onchange="onAns(8)"> г) Часть рулевого вала в зацеплении с карданным шарниром рулевого колеса</label><div class="expl" id="e8"></div></div>
+<div class="q" id="q9"><div class="qt">9. Рулевая трапеция — это:</div><label class="opt"><input type="radio" name="q9" value="а" onchange="onAns(9)"> а) Форма сечения рулевого вала в системе тяг</label><label class="opt"><input type="radio" name="q9" value="б" onchange="onAns(9)"> б) Система тяг, связывающая рулевой механизм с рычагами управляемых колёс</label><label class="opt"><input type="radio" name="q9" value="в" onchange="onAns(9)"> в) Кронштейн крепления рулевой рейки к подрамнику</label><label class="opt"><input type="radio" name="q9" value="г" onchange="onAns(9)"> г) Углы установки управляемых колёс с помощью изменения положения систем рулевых тяг</label><div class="expl" id="e9"></div></div>
+<div class="q" id="q10"><div class="qt">10. Шаровой шарнир рулевого наконечника нужен для того, чтобы:</div><label class="opt"><input type="radio" name="q10" value="а" onchange="onAns(10)"> а) Компенсировать износ тяг под изменяющимся углом при повороте колеса</label><label class="opt"><input type="radio" name="q10" value="б" onchange="onAns(10)"> б) Гасить вибрации подвески при взаимодействии колеса с дорожным покрытием</label><label class="opt"><input type="radio" name="q10" value="в" onchange="onAns(10)"> в) Компенсировать удлинение тяги при расширении от теплового нагрева</label><label class="opt"><input type="radio" name="q10" value="г" onchange="onAns(10)"> г) Передавать усилие под изменяющимся углом при ходах подвески и повороте колеса</label><div class="expl" id="e10"></div></div>
+<div class="q" id="q11"><div class="qt">11. В гидроусилителе распределитель служит для:</div><label class="opt"><input type="radio" name="q11" value="а" onchange="onAns(11)"> а) Создания давления жидкости</label><label class="opt"><input type="radio" name="q11" value="б" onchange="onAns(11)"> б) Направления потока жидкости в ту или иную полость рабочего цилиндра</label><label class="opt"><input type="radio" name="q11" value="в" onchange="onAns(11)"> в) Охлаждения жидкости через малый и большой круг</label><label class="opt"><input type="radio" name="q11" value="г" onchange="onAns(11)"> г) Фильтрации жидкости и распределения шлаковых отложений в фильтр-отстойник</label><div class="expl" id="e11"></div></div>
+<div class="q" id="q12"><div class="qt">12. Куда давление жидкости не поступает, когда руль стоит прямо (нейтральное положение)?</div><label class="opt"><input type="radio" name="q12" value="а" onchange="onAns(12)"> а) В рабочие полости цилиндра</label><label class="opt"><input type="radio" name="q12" value="б" onchange="onAns(12)"> б) В бачок — вся жидкость сливается обратно</label><label class="opt"><input type="radio" name="q12" value="в" onchange="onAns(12)"> в) В картер механизма</label><label class="opt"><input type="radio" name="q12" value="г" onchange="onAns(12)"> г) В магистраль распределения переднего колеса</label><div class="expl" id="e12"></div></div>
+<div class="q" id="q13"><div class="qt">13. Чем ЭУР принципиально отличается от ГУР по конструкции?</div><label class="opt"><input type="radio" name="q13" value="а" onchange="onAns(13)"> а) В ЭУР насос приводится не от двигателя, а от отдельного электромоторае</label><label class="opt"><input type="radio" name="q13" value="б" onchange="onAns(13)"> б) В ЭУР жидкость заменена воздухом</label><label class="opt"><input type="radio" name="q13" value="в" onchange="onAns(13)"> в) В ЭУР нет жидкости и насоса — усилие создаёт электромотор на валу руля или на рейке</label><label class="opt"><input type="radio" name="q13" value="г" onchange="onAns(13)"> г) В ЭУР цилиндр вынесен отдельно от механизма ГУР</label><div class="expl" id="e13"></div></div>
+<div class="q" id="q14"><div class="qt">14. Датчик усилия (крутящего момента) на рулевом валу в ЭУР измеряет:</div><label class="opt"><input type="radio" name="q14" value="а" onchange="onAns(14)"> а) Скорость вращения руля и углы поворота</label><label class="opt"><input type="radio" name="q14" value="б" onchange="onAns(14)"> б) Усилие водителя на руле</label><label class="opt"><input type="radio" name="q14" value="в" onchange="onAns(14)"> в) Угол поворота колёс</label><label class="opt"><input type="radio" name="q14" value="г" onchange="onAns(14)"> г) Давление в шинах</label><div class="expl" id="e14"></div></div>
+<div class="q" id="q15"><div class="qt">15. Где в электроусилителе может располагаться электродвигатель?</div><label class="opt"><input type="radio" name="q15" value="а" onchange="onAns(15)"> а) Только на рулевом валу</label><label class="opt"><input type="radio" name="q15" value="б" onchange="onAns(15)"> б) Только внутри картера реечного механизма</label><label class="opt"><input type="radio" name="q15" value="в" onchange="onAns(15)"> в) На рулевом валу или на рейке</label><label class="opt"><input type="radio" name="q15" value="г" onchange="onAns(15)"> г) На насосе гидроусилителя</label><div class="expl" id="e15"></div></div>
+<h2 class="blk" id="b4">Блок 2. Тормозная система</h2>
+<div class="q" id="q16"><div class="qt">16. Какие три тормозные системы может иметь автомобиль?</div><label class="opt"><input type="radio" name="q16" value="а" onchange="onAns(16)"> а) Рабочая, стояночная, запасная</label><label class="opt"><input type="radio" name="q16" value="б" onchange="onAns(16)"> б) Ручная, ножная, автоматическая</label><label class="opt"><input type="radio" name="q16" value="в" onchange="onAns(16)"> в) Гидравлическая, пневматическая, механическая</label><label class="opt"><input type="radio" name="q16" value="г" onchange="onAns(16)"> г) Передняя, задняя, центральная</label><div class="expl" id="e16"></div></div>
+<div class="q" id="q17"><div class="qt">17. В барабанном тормозном механизме колодки прижимаются к:</div><label class="opt"><input type="radio" name="q17" value="а" onchange="onAns(17)"> а) Внутренней поверхности вращающегося барабана</label><label class="opt"><input type="radio" name="q17" value="б" onchange="onAns(17)"> б) Наружной поверхности барабана</label><label class="opt"><input type="radio" name="q17" value="в" onchange="onAns(17)"> в) Плоскости тормозного диска с обеих сторон</label><label class="opt"><input type="radio" name="q17" value="г" onchange="onAns(17)"> г) Барабану снаружи лентой, которая затягивается при торможении</label><div class="expl" id="e17"></div></div>
+<div class="q" id="q18"><div class="qt">18. В дисковом механизме суппорт нужен для того, чтобы:</div><label class="opt"><input type="radio" name="q18" value="а" onchange="onAns(18)"> а) Удерживать тормозной диск на ступице</label><label class="opt"><input type="radio" name="q18" value="б" onchange="onAns(18)"> б) Охватывать диск и прижимать к нему колодки через поршень</label><label class="opt"><input type="radio" name="q18" value="в" onchange="onAns(18)"> в) Отводить тепло от колодок</label><label class="opt"><input type="radio" name="q18" value="г" onchange="onAns(18)"> г) Создавать давление тормозной жидкости</label><div class="expl" id="e18"></div></div>
+<div class="q" id="q19"><div class="qt">19. Что происходит в рабочем контуре при нажатии на педаль тормоза?</div><label class="opt"><input type="radio" name="q19" value="а" onchange="onAns(19)"> а) Поршень главного цилиндра создаёт давление, жидкость передаёт его к колёсным механизмам</label><label class="opt"><input type="radio" name="q19" value="б" onchange="onAns(19)"> б) Вакуумный усилитель создаёт давление жидкости</label><label class="opt"><input type="radio" name="q19" value="в" onchange="onAns(19)"> в) Насос гидроусилителя нагнетает жидкость в суппорты</label><label class="opt"><input type="radio" name="q19" value="г" onchange="onAns(19)"> г) Педаль через трос натягивает колодки</label><div class="expl" id="e19"></div></div>
+<div class="q" id="q20"><div class="qt">20. Главный тормозной цилиндр легкового автомобиля обычно имеет:</div><label class="opt"><input type="radio" name="q20" value="а" onchange="onAns(20)"> а) Один поршень и один контур</label><label class="opt"><input type="radio" name="q20" value="б" onchange="onAns(20)"> б) Два поршня и два независимых контура</label><label class="opt"><input type="radio" name="q20" value="в" onchange="onAns(20)"> в) Четыре поршня — по одному на каждое колесо</label><label class="opt"><input type="radio" name="q20" value="г" onchange="onAns(20)"> г) Три поршня: передний, задний и стояночный</label><div class="expl" id="e20"></div></div>
+<div class="q" id="q21"><div class="qt">21. Зачем в тормозном контуре нужен расширительный (компенсационный) бачок?</div><label class="opt"><input type="radio" name="q21" value="а" onchange="onAns(21)"> а) Для хранения запаса жидкости и компенсации её объёма при износе колодок и нагреве</label><label class="opt"><input type="radio" name="q21" value="б" onchange="onAns(21)"> б) Для охлаждения жидкости</label><label class="opt"><input type="radio" name="q21" value="в" onchange="onAns(21)"> в) Для смешивания жидкости с воздухом и компенсации избыточного давления</label><label class="opt"><input type="radio" name="q21" value="г" onchange="onAns(21)"> г) Для создания избыточного давления в контуре</label><div class="expl" id="e21"></div></div>
+<div class="q" id="q22"><div class="qt">22. Тормозная жидкость должна быть:</div><label class="opt"><input type="radio" name="q22" value="а" onchange="onAns(22)"> а) Сжимаемой, чтобы смягчать удары педали</label><label class="opt"><input type="radio" name="q22" value="б" onchange="onAns(22)"> б) Практически несжимаемой и не кипеть при нагреве</label><label class="opt"><input type="radio" name="q22" value="в" onchange="onAns(22)"> в) Токсичной, чтобы не замерзать</label><label class="opt"><input type="radio" name="q22" value="г" onchange="onAns(22)"> г) Легковоспламеняющейся для быстрой циркуляции</label><div class="expl" id="e22"></div></div>
+<div class="q" id="q23"><div class="qt">23. Как устроен датчик ABS?</div><label class="opt"><input type="radio" name="q23" value="а" onchange="onAns(23)"> а) Это датчик давления жидкости в суппорте</label><label class="opt"><input type="radio" name="q23" value="б" onchange="onAns(23)"> б) Это датчик частоты вращения колеса</label><label class="opt"><input type="radio" name="q23" value="в" onchange="onAns(23)"> в) Это камера, следящая за дорожным покрытием</label><label class="opt"><input type="radio" name="q23" value="г" onchange="onAns(23)"> г) Это датчик положения педали тормоза</label><div class="expl" id="e23"></div></div>
+<div class="q" id="q24"><div class="qt">24. Стояночный тормоз отличается от рабочего тем, что:</div><label class="opt"><input type="radio" name="q24" value="а" onchange="onAns(24)"> а) Действует на те же механизмы, но приводится вручную и фиксируется храповым механизмом</label><label class="opt"><input type="radio" name="q24" value="б" onchange="onAns(24)"> б) Имеет отдельные диски на каждой стороне кузова</label><label class="opt"><input type="radio" name="q24" value="в" onchange="onAns(24)"> в) Работает только на скорости выше 50 км/ч</label><label class="opt"><input type="radio" name="q24" value="г" onchange="onAns(24)"> г) Заменяет рабочую систему при её отказе на ходу</label><div class="expl" id="e24"></div></div>
+<div class="q" id="q25"><div class="qt">25. Тормозная жидкость передаёт усилие на колёсные механизмы благодаря:</div><label class="opt"><input type="radio" name="q25" value="а" onchange="onAns(25)"> а) Упругости трубопроводов</label><label class="opt"><input type="radio" name="q25" value="б" onchange="onAns(25)"> б) Свойству жидкости</label><label class="opt"><input type="radio" name="q25" value="в" onchange="onAns(25)"> в) Разрежению в магистрали</label><label class="opt"><input type="radio" name="q25" value="г" onchange="onAns(25)"> г) Вращению колёс, которое «подтягивает» жидкость</label><div class="expl" id="e25"></div></div>
+
+<div id="result"></div>
+<script>
+var KEY = ['г', 'б', 'в', 'б', 'а', 'б', 'б', 'а', 'б', 'г', 'б', 'а', 'в', 'б', 'в', 'а', 'а', 'б', 'а', 'б', 'а', 'б', 'б', 'а', 'б'];
+var letters = ['а','б','в','г'];
+var cur = 1, maxSeen = 1, left = 15*60, tick = null, finished = false, blurs = 0;
+
+function showQ(n){
+  var qs = document.querySelectorAll('.q,.blk');
+  for(var i=0;i<qs.length;i++) qs[i].style.display = 'none';
+  var q = document.getElementById('q'+n); if(q) q.style.display = 'block';
+  var h = document.getElementById('b'+(Math.floor((n-1)/5)+1)); if(h) h.style.display = 'block';
+  cur = n;
+  document.getElementById('prevBtn').disabled = (n <= 1);
+  document.getElementById('nextBtn').disabled = (n >= maxSeen);
+  window.scrollTo(0,0);
+}
+function go(d){
+  var t = cur + d;
+  if(t >= 1 && t <= maxSeen) showQ(t);
+}
+function answeredCount(){
+  var a = 0;
+  for(var i=1;i<=25;i++){
+    var rs = document.getElementsByName('q'+i);
+    for(var j=0;j<rs.length;j++) if(rs[j].checked){ a++; break; }
+  }
+  return a;
+}
+function onAns(n){
+  if(n === maxSeen && maxSeen < 25){ maxSeen++; showQ(maxSeen); }
+  updateCounter();
+}
+function updateCounter(){
+  var a = answeredCount();
+  document.getElementById('counter').textContent = 'Отвечено: ' + a + ' из 25';
+  document.getElementById('fin').disabled = (a < 25);
+}
+function startExam(){
+  var f = document.getElementById('fio'), g = document.getElementById('grp');
+  if(f.value.replace(/ /g,'').length < 2){ alert('Введите фамилию и имя'); return; }
+  if(g.value.replace(/ /g,'').length < 1){ alert('Введите группу'); return; }
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('timer').style.display = 'block';
+  tick = setInterval(runTimer, 1000);
+  makeWm(f.value.trim(), g.value.trim());
+  showQ(1);
+  updateCounter();
+}
+function runTimer(){
+  left = left - 1;
+  if(left <= 0){ finishExam(); return; }
+  var m = Math.floor(left/60), s = left%60, t = document.getElementById('timer');
+  var ss = s < 10 ? '0'+s : ''+s;
+  t.textContent = 'Осталось: ' + m + ':' + ss;
+  if(left <= 300){ t.className = 'low'; }
+}
+function makeWm(fio, grp){
+  if(document.getElementById('wm')) return;
+  var ds = new Date().toLocaleDateString('ru-RU');
+  var txt = fio + ' \u00b7 ' + grp + ' \u00b7 ' + ds;
+  var wm = document.createElement('div'); wm.id = 'wm'; wm.className = 'wm';
+  for(var y = 10; y < 1100; y += 130){
+    for(var x = -150; x < 1700; x += 360){
+      var s = document.createElement('span');
+      s.textContent = txt; s.style.left = x+'px'; s.style.top = y+'px';
+      wm.appendChild(s);
+    }
+  }
+  document.body.appendChild(wm);
+  var b = document.createElement('div'); b.className = 'wm-badge'; b.textContent = txt;
+  document.body.appendChild(b);
+}
+function finishExam(){
+  if(finished) return;
+  var a = answeredCount();
+  if(a < 25){ alert('Ответьте на все вопросы. Осталось: ' + (25-a)); return; }
+  finished = true;
+  if(tick) clearInterval(tick);
+  document.getElementById('timer').style.display = 'none';
+  document.getElementById('prevBtn').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+  var score = 0, blockOk = [0,0], report = [];
+  for(var i=1;i<=25;i++){
+    var rs = document.getElementsByName('q'+i), val = '';
+    for(var j=0;j<rs.length;j++){ if(rs[j].checked) val = rs[j].value; rs[j].disabled = true; }
+    var ok = (val === KEY[i-1]);
+    if(ok){ score++; blockOk[i <= 15 ? 0 : 1]++; }
+    var qd = document.getElementById('q'+i);
+    qd.classList.add(ok ? 'ok' : 'bad');
+    qd.style.display = 'block';
+    var lbs = qd.querySelectorAll('.opt');
+    for(var j=0;j<lbs.length;j++){
+      var inp = lbs[j].querySelector('input');
+      if(inp.value === KEY[i-1]) lbs[j].classList.add('opt-right');
+      else if(inp.value === val) lbs[j].classList.add('opt-wrong');
+    }
+    var e = document.getElementById('e'+i);
+    if(val === ''){ e.className='expl bad'; e.innerHTML='Нет ответа. Правильный ответ: '+KEY[i-1]+')'; }
+    else if(ok){ e.className='expl'; e.innerHTML='Верно!'; }
+    else { e.className='expl bad'; e.innerHTML='Ваш ответ: '+val+'). Правильный ответ: '+KEY[i-1]+')'; }
+    e.style.display = 'block';
+    report.push(i + '. ваш ответ: ' + (val || '-') + ', верно: ' + KEY[i-1]);
+  }
+  var hs = document.querySelectorAll('.blk');
+  for(var i=0;i<hs.length;i++) hs[i].style.display = 'block';
+  var pct = Math.round(score/25*100), grade = '2';
+  if(score >= 24) grade = '5'; else if(score >= 20) grade = '4'; else if(score >= 15) grade = '3';
+  var stat = '<div class="grade">Оценка: ' + grade + ' (' + score + ' из 25, ' + pct + '%)</div>';
+  stat += '<div>Потерь фокуса окна: ' + blurs + '</div><div><b>По блокам:</b></div>';
+  stat += '<div>система управления: ' + blockOk[0] + ' из 15</div>';
+  stat += '<div>тормозная система: ' + blockOk[1] + ' из 10</div>';
+  var r = document.getElementById('result');
+  r.innerHTML = stat; r.style.display = 'block';
+  r.scrollIntoView();
+  window._report = report; window._grade = grade;
+  document.getElementById('dl').style.display = 'inline-block';
+}
+function downloadResult(){
+  var fio = document.getElementById('fio').value, grp = document.getElementById('grp').value;
+  var d = new Date(), ds = d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU');
+  var rep = window._report || [];
+  var txt = 'ВЕДОМОСТЬ КОНТРОЛЬНОЙ РАБОТЫ: Система управления\nФИО: ' + fio + '\nГруппа: ' + grp + '\nДата: ' + ds + '\nОценка: ' + (window._grade||'-') + '\nПотерь фокуса окна: ' + blurs + '\n\nОтветы:\n' + rep.join('\n');
+  var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'kontrolnaya_' + (fio||'student') + '.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+document.addEventListener('copy', function(e){ var t=e.target; if(t && t.tagName==='INPUT') return; e.preventDefault(); });
+document.addEventListener('cut', function(e){ var t=e.target; if(t && t.tagName==='INPUT') return; e.preventDefault(); });
+document.addEventListener('selectstart', function(e){ var t=e.target; if(t && t.tagName==='INPUT') return; e.preventDefault(); });
+document.addEventListener('dragstart', function(e){ e.preventDefault(); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'F12'){ e.preventDefault(); return; }
+  if(e.ctrlKey || e.metaKey){
+    var k = (e.key||'').toLowerCase();
+    if(k==='u'||k==='s'||k==='p'||k==='c'||k==='a'){ e.preventDefault(); }
+  }
+});
+document.addEventListener('visibilitychange', function(){ if(document.hidden){ blurs++; } });
+</script>
+<noscript><div class="info">Для таймера и автоматической проверки нужен браузер. Вопросы видны и без скриптов — их можно решить письменно.</div></noscript>
+</body>
+</html>

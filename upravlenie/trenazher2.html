@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: тормозная система</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    background: #1e1e2f;
+    padding: 30px 20px 90px;
+  }
+  .container { max-width: 620px; margin: 0 auto; }
+  h1 {
+    color: #ffa733;
+    font-size: 24px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    color: #a0a0b8;
+    font-size: 15px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .progress {
+    color: #ffa733;
+    text-align: center;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .bar {
+    height: 6px;
+    background: rgba(255,167,51,0.15);
+    border-radius: 3px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .bar div {
+    height: 100%;
+    width: 0;
+    background: #ffa733;
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+  }
+  .question {
+    color: #1e1e2f;
+    font-size: 17px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .answer {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: rgba(255,167,51,0.08);
+    border: 2px solid rgba(255,167,51,0.35);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: #1e1e2f;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .answer:hover { background: rgba(255,167,51,0.2); }
+  .answer.correct {
+    background: rgba(76,175,80,0.18);
+    border-color: #4caf50;
+  }
+  .answer.wrong {
+    background: rgba(229,57,53,0.14);
+    border-color: #e53935;
+  }
+  .answer:disabled { cursor: default; opacity: 0.95; }
+  .explain {
+    display: none;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #2a2a3a;
+    background: rgba(255,167,51,0.12);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 6px;
+  }
+  .next {
+    display: none;
+    margin-top: 16px;
+    background: #ffa733;
+    color: #1e1e2f;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .next:hover { filter: brightness(1.08); }
+  .result {
+    display: none;
+    text-align: center;
+  }
+  .result .score {
+    font-size: 44px;
+    color: #ffa733;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .result .verdict {
+    color: #1e1e2f;
+    font-size: 17px;
+    margin-bottom: 20px;
+  }
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,167,51,0.3);
+  }
+  .nav a {
+    color: #ffa733;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .nav a:hover { text-decoration: underline; }
+  .logo {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #ffa733;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Тренажёр: тормозная система</h1>
+  <p class="subtitle">Выберите правильный ответ</p>
+
+  <p class="progress" id="progress"></p>
+  <div class="bar"><div id="barfill"></div></div>
+
+  <div class="card" id="card">
+    <div class="question" id="question"></div>
+    <div id="answers"></div>
+    <div class="explain" id="explain"></div>
+    <button class="next" id="nextBtn">Далее &#8594;</button>
+
+    <div class="result" id="result">
+      <div class="score" id="score"></div>
+      <div class="verdict" id="verdict"></div>
+      <button class="next" id="againBtn" style="display:inline-block;">Пройти ещё раз</button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <a href="trenazher1.html">&#8592; Тренажёр по рулевому управлению</a>
+    <a href="trenazhery.html">К списку тренажёров</a>
+  </div>
+</div>
+
+<img src="../logo.jpg" alt="Логотип" class="logo">
+
+<script>
+const questions = [
+  {
+    q: "Для чего служит рабочая тормозная система?",
+    a: [
+      "Для снижения скорости и остановки автомобиля в любых условиях движения",
+      "Для удержания автомобиля на месте во время стоянки",
+      "Для торможения на затяжных спусках без перегрева"
+    ],
+    correct: 0,
+    e: "Рабочая система управляется педалью и действует на все колёса — это основная тормозная система."
+  },
+  {
+    q: "Какая тормозная система удерживает автомобиль на месте во время стоянки?",
+    a: [
+      "Вспомогательная (тормоз-замедлитель)",
+      "Стояночная («ручник»)",
+      "Запасная"
+    ],
+    correct: 1,
+    e: "Стояночная система действует на задние колёса или трансмиссию и фиксируется храповым механизмом."
+  },
+  {
+    q: "Как работает барабанный тормозной механизм?",
+    a: [
+      "Суппорт прижимает колодки к вращающемуся диску",
+      "Колодки раздвигаются и прижимаются к внутренней поверхности барабана",
+      "Лента затягивается вокруг барабана снаружи"
+    ],
+    correct: 1,
+    e: "Внутри барабана две колодки с накладками; рабочий цилиндр или разжимной кулак раздвигает их, и они трутся о барабан изнутри."
+  },
+  {
+    q: "Какое главное преимущество дискового тормозного механизма перед барабанным?",
+    a: [
+      "Он дешевле в производстве",
+      "Он лучше охлаждается и работает стабильнее",
+      "Он не требует замены колодок"
+    ],
+    correct: 1,
+    e: "Диск открыт набегающим потоком воздуха, поэтому лучше охлаждается и меньше «плывёт» при интенсивных торможениях."
+  },
+  {
+    q: "Почему тормозной привод легкового автомобиля делают двухконтурным?",
+    a: [
+      "Чтобы ускорить торможение",
+      "Чтобы при разгерметизации одного контура второй продолжал тормозить",
+      "Чтобы подключить прицеп"
+    ],
+    correct: 1,
+    e: "Контуры независимы (обычно диагонально: лево-перед + право-зад и наоборот). Отказ одного — остаётся половина тормозов."
+  },
+  {
+    q: "Почему для передачи усилия в гидроприводе используется именно жидкость?",
+    a: [
+      "Она практически не сжимается — давление передаётся без потерь",
+      "Она дешевле воздуха",
+      "Она не замерзает никогда"
+    ],
+    correct: 0,
+    e: "Несжимаемость жидкости позволяет мгновенно и точно передавать давление от главного цилиндра к колёсным механизмам."
+  },
+  {
+    q: "Какой тормозной привод применяют на тяжёлых грузовиках и автобусах?",
+    a: [
+      "Гидравлический",
+      "Механический тросовый",
+      "Пневматический"
+    ],
+    correct: 2,
+    e: "Воздух дешевле жидкости, легко раздаётся на прицепы, а при падении давления машина автоматически останавливается."
+  },
+  {
+    q: "Что произойдёт с педалью тормоза, если двигатель заглохнет?",
+    a: [
+      "Педаль станет тугой — усилитель перестанет помогать",
+      "Тормоза полностью откажут",
+      "Ничего, педаль останется такой же лёгкой"
+    ],
+    correct: 0,
+    e: "Запаса вакуума в усилителе хватает на одно-два нажатия, затем педаль «каменеет». Тормоза при этом продолжают работать — просто давить труднее."
+  },
+  {
+    q: "Что делает ABS при опасности блокировки колеса?",
+    a: [
+      "Полностью отключает тормоза",
+      "Снижает давление в контуре этого колеса, не давая ему заблокироваться",
+      "Повышает давление во всех контурах"
+    ],
+    correct: 1,
+    e: "ABS работает с каждым колесом отдельно: колесо продолжает вращаться, автомобиль сохраняет управляемость и возможность объехать препятствие."
+  },
+  {
+    q: "Почему нельзя ездить с затянутым стояночным тормозом?",
+    a: [
+      "Сядет аккумулятор",
+      "Колодки перегреваются и изнашиваются",
+      "Зальются свечи"
+    ],
+    correct: 1,
+    e: "Колодки постоянно прижаты к барабану или диску — перегрев, износ, перерасход топлива. Стояночный тормоз — для стоянки и как запасной."
+  }
+];
+
+let current = 0, score = 0, answered = false;
+
+const progressEl = document.getElementById('progress');
+const barEl = document.getElementById('barfill');
+const questionEl = document.getElementById('question');
+const answersEl = document.getElementById('answers');
+const explainEl = document.getElementById('explain');
+const nextBtn = document.getElementById('nextBtn');
+const resultEl = document.getElementById('result');
+const scoreEl = document.getElementById('score');
+const verdictEl = document.getElementById('verdict');
+const againBtn = document.getElementById('againBtn');
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showQuestion() {
+  answered = false;
+  const item = questions[current];
+  progressEl.textContent = 'Вопрос ' + (current + 1) + ' из ' + questions.length;
+  barEl.style.width = (current / questions.length * 100) + '%';
+  questionEl.textContent = item.q;
+  explainEl.style.display = 'none';
+  nextBtn.style.display = 'none';
+  answersEl.style.display = 'block';
+  answersEl.innerHTML = '';
+
+  const order = shuffle(item.a.map((text, i) => ({ text, i })));
+  order.forEach(({ text, i }) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer';
+    btn.textContent = text;
+    btn.dataset.idx = i;
+    btn.onclick = () => pick(btn, i);
+    answersEl.appendChild(btn);
+  });
+}
+
+function pick(btn, i) {
+  if (answered) return;
+  answered = true;
+  const item = questions[current];
+  const buttons = answersEl.querySelectorAll('.answer');
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (Number(b.dataset.idx) === item.correct) b.classList.add('correct');
+  });
+  if (i === item.correct) {
+    score++;
+  } else {
+    btn.classList.add('wrong');
+  }
+  explainEl.textContent = item.e;
+  explainEl.style.display = 'block';
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = current === questions.length - 1 ? 'Показать результат' : 'Далее \u2192';
+}
+
+nextBtn.onclick = () => {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+};
+
+function showResult() {
+  questionEl.style.display = 'none';
+  answersEl.style.display = 'none';
+  explainEl.style.display = 'none';
+  nextBtn.style.display = 'none';
+  progressEl.textContent = 'Готово!';
+  barEl.style.width = '100%';
+  resultEl.style.display = 'block';
+  scoreEl.textContent = score + ' / ' + questions.length;
+  let v;
+  if (score === questions.length) v = 'Отлично! Тормозные системы освоены полностью.';
+  else if (score >= questions.length * 0.7) v = 'Хороший результат! Повтори вопросы, где ошибся.';
+  else v = 'Стоит перечитать лекцию 2 и пройти тренажёр ещё раз.';
+  verdictEl.textContent = v;
+}
+
+againBtn.onclick = () => {
+  current = 0; score = 0;
+  questionEl.style.display = 'block';
+  resultEl.style.display = 'none';
+  showQuestion();
+};
+
+showQuestion();
+</script>
+</body>
+</html>
